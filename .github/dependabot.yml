@@ -1,0 +1,66 @@
+# Dependabot 配置：自动检测并升级存在安全漏洞 / 过期的依赖
+# 文档：https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+# 说明：本仓库有两个 Python 依赖位置：
+#   1) 根目录 requirements.txt（pip）
+#   2) src/marker 下的 poetry 项目（pyproject.toml + poetry.lock）
+# Dependabot 对 Python（含 poetry）统一使用 package-ecosystem: "pip"。
+version: 2
+updates:
+  # ---------- 根目录 requirements.txt ----------
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Shanghai"
+    # 限制同时打开的 PR 数量，避免几百个 PR 一次性刷屏
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "security"
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+    groups:
+      # 所有安全修复合并到一个（组）PR，便于批量 review / 合并
+      root-security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      # 常规版本升级只做 minor/patch，避免 major 破坏兼容
+      root-version-updates:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # ---------- src/marker（poetry 子项目） ----------
+  - package-ecosystem: "pip"
+    directory: "/src/marker"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Shanghai"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "security"
+    commit-message:
+      prefix: "deps(marker)"
+      include: "scope"
+    groups:
+      marker-security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      marker-version-updates:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
