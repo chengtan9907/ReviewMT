@@ -34,7 +34,7 @@ texify = "^0.1.9"
 rapidfuzz = "^3.8.1"
 surya-ocr = "^0.4.12"
 filetype = "^1.2.0"
-regex = "^2024.4.28"
+regex = "^2026.1.15"
 pdftext = "^0.3.10"
 grpcio = "^1.63.0"
 
